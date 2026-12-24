@@ -90,7 +90,7 @@ const tools=new Tools(ctx)
 new ToolResultPruner(ctx)
 const engine=new BasicCompactionEngine(ctx,{auto:false,thresholdRatio:0.8,headroomTokens:16000,
   maxTokens:outputBudget,retainTokens:32000})
-ctx.plugin(flower,{mode})
+ctx.plugin(flower,{mode,jev:useJudge?'env':'off'})
 await new Promise(resolve=>setImmediate(resolve))
 if(mode!=='off') assert.ok(tools.registrations.get('flower_read'))
 const snap=async()=>{

@@ -1,5 +1,7 @@
 import { candidates, expand, press, render, MAX_TEXT } from './press.js'
-import { jevClient } from './jev.js'
+import { Config, ranker, snapshot } from './config.js'
+
+export { Config }
 
 export const name = 'flower-press'
 export const inject = ['tools', 'tokenMeter']
@@ -63,15 +65,15 @@ export const reader = {
   execute:({seq,offset=0,limit=3200},exec)=>page(exec.agent?.session,seq,offset,limit)
 }
 
-// Called at a user step or after six tool outputs. Use a single host
+// Called at a user step or after a batch of tool outputs. Use a single host
 // batch for accounting + replacement; do not interleave a network await.
 export async function update(session, meter, query, {
-  mode = 'local', judge, signal, recall = true, recent = 2, report
+  mode = 'local', judge, signal, recall = true, recent = 2, minChars = 8192, report
 } = {}) {
   if ((recall && !query.trim()) || signal?.aborted || !['shadow','local','balanced'].includes(mode)) return
   const version = session.seq
   const events = await session.readEvents()
-  if (version !== session.seq) return
+  if (signal?.aborted || version !== session.seq) return
   const tools = session.surface.nodes.map(id=>events[id]).filter(e=>e?.type==='tool/result')
   const floor = session.inheritedEventCount ?? 0
   const cards = []
@@ -85,7 +87,8 @@ export async function update(session, meter, query, {
     const root = current.surfaceOp === 'append' ? current : original(events,current,floor)
     if (!root || root.sourceEventSeqs?.[0] < floor || !eligible(events,root)) continue
     const text = simple(root)
-    if (text.length < 8192 || text.includes('[Flower Press #')) continue
+    // A higher threshold only excludes new folds, never existing receipts.
+    if ((current === root && text.length < minChars) || text.includes('[Flower Press #')) continue
     const message = session.deriveEventMessage(current)
     if (message?.content?.length !== 1 || message.content[0].text !== visible ||
         message.id !== current.data.message.id || message.toolCallId !== current.data.message.toolCallId) continue
@@ -136,33 +139,53 @@ export async function update(session, meter, query, {
 }
 
 export function apply(ctx, config = {}) {
-  const mode = config.mode ?? process.env.FP_MODE ?? 'local'
-  const useJev = process.env.FP_ENABLE_JEV === '1' && mode !== 'shadow'
-  let judge
-  if (useJev) {
-    try { judge = jevClient(process.env) } catch { /* Invalid endpoint: stay local. */ }
-    if (!judge) console.warn('[Flower Press] Jev not configured, using local mode')
+  if (typeof config.mode?.get !== 'function') config = Config(config)
+  let credentials
+  ctx.inject?.(['credentials'], child => {
+    credentials = child.credentials
+    child.effect(() => () => { credentials = undefined })
+  })
+  ctx.inject?.(['settings'], child => {
+    child.effect(() => child.settings.configure({auto:false}, ctx.fiber))
+  })
+  let current, lifetime, pending, unregister
+  function refresh() {
+    // Stop a request that started before the user disabled Jev or paused FP.
+    lifetime?.abort()
+    lifetime = new AbortController()
+    pending = new WeakMap()
+    current = snapshot(config)
+    if (current.mode === 'local' || current.mode === 'balanced') {
+      unregister ??= ctx.tools.register(reader)
+      try { current.judge = ranker(current, () => credentials) } catch { /* Unsafe legacy URL. */ }
+      if (current.jev === 'env' && !current.judge) console.warn('[Flower Press] Jev unavailable, using local ranking')
+    } else {
+      unregister?.()
+      unregister = undefined
+    }
   }
-  if (!['shadow','local','balanced'].includes(mode)) return
-  if (mode !== 'shadow') ctx.tools.register(reader)
-  const pending = new WeakMap()
+  refresh()
+  ctx.on('loader/volatile-update', refresh)
+  ctx.effect?.(() => () => lifetime.abort())
   ctx.on('session/event', (session,event)=>{
-    if (event.type === 'tool/result' && event.surfaceOp === 'append')
+    if (current.mode !== 'off' && event.type === 'tool/result' && event.surfaceOp === 'append')
       pending.set(session,(pending.get(session) ?? 0)+1)
   })
   ctx.on('agent/pre-step',async ({agent,signal},next)=>{
     const decision = await next()
-    if (decision.kind !== 'enter' || signal?.aborted) return decision
+    const {mode, recent, minChars, interval, stats, judge} = current
+    if (mode === 'off' || decision.kind !== 'enter' || signal?.aborted) return decision
     const user = decision.messages.findLast(m=>m.source?.kind === 'user' && m.role === 'user')
     // Long autonomous runs may never see a second human message.
     // Batch local changes between tool rounds, without sending synthetic prompts.
     const session = agent?.session
-    if (!session || (!user && (pending.get(session) ?? 0) < 6)) return decision
+    if (!session || (!user && (pending.get(session) ?? 0) < interval)) return decision
     const query = user?.content.filter(b=>b.type==='text').map(b=>b.text).join('\n') ?? ''
     pending.delete(session)
     try {
-      await update(session,ctx.tokenMeter,query,{mode,judge,signal,recall:!!user,report:stats=>{
-        if (mode === 'shadow' || process.env.FP_STATS === '1') console.info('[Flower Press]',stats)
+      const active = signal ? AbortSignal.any([signal,lifetime.signal]) : lifetime.signal
+      await update(session,ctx.tokenMeter,query,{mode,recent,minChars,judge,signal:active,recall:!!user,report:result=>{
+        if (mode === 'shadow' || stats) console.info('[Flower Press]',result)
       }})
     } catch { console.warn('[Flower Press] skipped this step, check host compatibility') }
     return decision

@@ -1,9 +1,10 @@
 {
   "name": "dsh-flower-press",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Flower Press · 勿忘我 | Reversible tool output compaction and recall for DeepSeek Harness",
   "type": "module",
   "author": "YunoSeng",
+  "icon": "./icon.svg",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -16,8 +17,26 @@
     "jev"
   ],
   "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "~3.20.1"
+  },
+  "devDependencies": {
+    "@deepseek-ai/schemastery": "3.20.1",
+    "esbuild": "0.28.2"
+  },
   "files": [
     "src",
+    "lib/client.js",
+    "docs",
+    "locale",
+    "icon.svg",
     "cordis.patch.yml",
     "LICENSE",
     "README.md"
@@ -27,6 +46,7 @@
     "dsh": ">=0.3.0-rc.5 <0.4.0-0"
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.js",
     "test:host": "node scripts/host.mjs",
     "bench": "node scripts/bench.mjs",
@@ -37,6 +57,13 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
     }
   }
 }

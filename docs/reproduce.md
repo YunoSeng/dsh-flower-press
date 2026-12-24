@@ -6,7 +6,7 @@
 
 下面的核对不调用收费模型。普通用户可以直接看[长任务报告](long-task.md)。
 
-1. 在项目根目录执行 `npm test`。单元测试不依赖 DSH，覆盖示例日志、请求上限和已发布数据的基本完整性。
+1. 在项目根目录执行 `npm ci`，然后运行 `npm run build` 和 `npm test`。单元测试不需要启动 DSH，覆盖设置、示例日志、请求上限和已发布数据的基本完整性。
 2. 准备 Node.js 24.18、Python 3.13 和 Python 包 `tokenizers`。这次实测使用 0.23.0-rc0。Node 需提供 `node:sqlite` 的 `DatabaseSync.setAuthorizer`。
 3. 下载 [MDN BCD 8.1.14 发布包](https://registry.npmjs.org/@mdn/browser-compat-data/-/browser-compat-data-8.1.14.tgz)，取其中的 `package/data.json`。数据来源为 [MDN](https://github.com/mdn/browser-compat-data)，许可 CC0-1.0。另取 [DeepSeek V4.1 Flash 1214 的 tokenizer.json](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/main/tokenizer.json)。脚本校验两个文件的 SHA-256，不加载远程模型代码。
 4. 在 PowerShell 中设置路径，按实际文件位置修改。

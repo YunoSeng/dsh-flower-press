@@ -33,7 +33,7 @@ ctx.provide('sessions',{flush:async()=>{}})
 ctx.provide('systemPrompt',{tools(){}})
 const tools=new Tools(ctx)
 const engine=new BasicCompactionEngine(ctx,{auto:false,maxTokens:outputBudget})
-ctx.plugin(plugin,{mode:'balanced'})
+ctx.plugin(plugin,{mode:'balanced',jev:'off'})
 await new Promise(resolve=>setImmediate(resolve))
 const reader=tools.registrations.get('flower_read')
 const declaration={type:'function',function:{name:reader.name,description:reader.description,parameters:reader.parameters}}

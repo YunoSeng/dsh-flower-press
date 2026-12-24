@@ -47,6 +47,10 @@ export async function check() {
   const ctx=new Context()
   ctx.provide('tokenMeter',meter)
   ctx.provide('systemPrompt',{tools(){}})
+  ctx.provide('credentials',{resolve:async ref => {
+    assert.match(ref,/^FLOWER_PRESS_JEV_/)
+    return {value:'dsh-fixture',source:'file'}
+  }})
   const tools = new Tools(ctx)
   const entry=process.env.FP_ENTRY ? await import(pathToFileURL(resolve(process.env.FP_ENTRY))) : plugin
   if (process.env.FP_ENTRY) {
@@ -57,8 +61,23 @@ export async function check() {
     const patches=bundlePatchPaths(dir,pkg.dsh.bundle).flatMap(file=>loadOverlayPatches('dsh',file))
     assert.equal(composeEntries([patches])[0].name,pkg.name)
   }
-  const fiber=ctx.plugin(entry, {mode:'balanced'})
+  const {Loader} = await load('cordis-plugin-loader')
+  const loader = new Loader(ctx)
+  loader.builtins.flower = entry
+  // The Loader installs its entry isolation hooks in a child fiber.
   await new Promise(resolve=>setImmediate(resolve))
+  const name='cordis:flower'
+  const id='flower-press'
+  await loader.root.create({id,name,config:{mode:'balanced',jev:'off'}})
+  await loader.await()
+  const row=loader.store[id]
+  const fiber=row.fiber
+  const configure=async (mode,fields={})=>{
+    await row.update({config:{mode,jev:'off',...fields}})
+    assert.equal(row.fiber,fiber,'live edits must not remount the plugin')
+    assert.equal(fiber.effectiveConfig.mode.get(),mode)
+    assert.equal(!!tools.registrations.get('flower_read'),['local','balanced'].includes(mode))
+  }
   const reader=tools.registrations.get('flower_read')
   assert.ok(reader, 'tool registration')
   const {assertObjectJsonSchema} = await load('dsh-tools')
@@ -95,8 +114,55 @@ export async function check() {
   assert.equal((await restored.readEvents())[result.seq].data.message.content[0].text,text)
   validateSessionLog(header,await restored.readEvents(),0)
   assert.ok(nativePrune(text).includes('middle pruned'))
-  console.log('PASS Cordis, registration, pre-step, batch replacement, replay, exact page, DSH pruner')
-  fiber.dispose?.()
+  const fresh = sessionFrom()
+  toolResult(fresh,text)
+  toolResult(fresh,'recent',2)
+  const before=fresh.seq
+  for (const [mode, fields] of [['off',{recent:1}],['shadow',{recent:1}],['local',{recent:2}],
+    ['balanced',{recent:1,minChars:25000}]]) {
+    await configure(mode,fields)
+    await query(fresh,'Review tests')
+    assert.equal(fresh.seq,before)
+  }
+  await configure('balanced',{recent:1})
+  await query(fresh,'Review tests')
+  assert.equal(fresh.seq,before+2)
+  await configure('balanced',{recent:1,minChars:25000})
+  await query(fresh,'Which orchid module?')
+  assert.match(fresh.deriveMessages().filter(m=>m.role==='tool')[0].content[0].text,/azul-381/)
+  assert.equal(JSON.parse(await tools.registrations.get('flower_read').execute({seq:result.seq},exec)).text,text.slice(0,3200))
+  validateSessionLog(header,await fresh.readEvents(),0)
+  // Exercise the credential service, live tool registration and cancellation
+  // together without sending prompts or credentials to an external service.
+  const fetchBefore=globalThis.fetch
+  let request
+  globalThis.fetch=async (url,options)=>{
+    request={url:url.href,auth:options.headers.Authorization,signal:options.signal}
+    return new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason)))
+  }
+  try {
+    await configure('balanced',{recent:1,jev:'dsh',jevUrl:'https://example.invalid/v1'})
+    const pending=sessionFrom()
+    toolResult(pending,text)
+    toolResult(pending,'latest',2)
+    const start=pending.seq
+    const work=query(pending,'Which orchid module?')
+    await new Promise(resolve=>setImmediate(resolve))
+    assert.equal(request?.url,'https://example.invalid/v1/systemone')
+    assert.equal(request.auth,'Bearer dsh-fixture')
+    await configure('off')
+    await work
+    assert.equal(request.signal.aborted,true)
+    assert.equal(pending.seq,start,'an in-flight step cannot write after pause')
+    await configure('balanced',{interval:2,recent:1})
+    for (const result of (await pending.readEvents()).filter(e=>e.type==='tool/result'))
+      ctx.emit('session/event',pending,result)
+    await ctx.waterfall('agent/pre-step',{agent:{session:pending}},async()=>({kind:'enter',messages:[]}))
+    assert.equal(pending.seq,start+2,'the new autonomous interval applies to the next tool batch')
+  } finally { globalThis.fetch=fetchBefore }
+  await fiber.dispose()
+  assert.ok(!tools.registrations.get('flower_read'))
+  console.log('PASS Cordis, live configuration, registration, pre-step, batch replacement, replay, exact page, DSH pruner')
 }
 export { sessionFrom, toolResult, meter, createUserMessage, Context, Tools, load }
 if (import.meta.url===pathToFileURL(process.argv[1]).href) await check()
