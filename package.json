@@ -1,0 +1,39 @@
+{
+  "name": "dsh-flower-press",
+  "version": "0.1.0",
+  "description": "Flower Press · 勿忘我 | Reversible tool output compaction and recall for DeepSeek Harness",
+  "type": "module",
+  "author": "YunoSeng",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YunoSeng/dsh-flower-press.git"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "compaction",
+    "jev"
+  ],
+  "main": "./src/index.js",
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.3.0-rc.5 <0.4.0-0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:host": "node scripts/host.mjs",
+    "bench": "node scripts/bench.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
