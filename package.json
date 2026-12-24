@@ -29,7 +29,10 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:host": "node scripts/host.mjs",
-    "bench": "node scripts/bench.mjs"
+    "bench": "node scripts/bench.mjs",
+    "verify:long": "node scripts/long/verify.mjs",
+    "bench:long": "node scripts/long/run.mjs",
+    "bench:receipt": "node scripts/long/receipt.mjs"
   },
   "dsh": {
     "bundle": {

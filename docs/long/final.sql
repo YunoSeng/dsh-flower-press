@@ -1,0 +1,1 @@
+SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 18000 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features

@@ -98,5 +98,5 @@ export async function check() {
   console.log('PASS Cordis, registration, pre-step, batch replacement, replay, exact page, DSH pruner')
   fiber.dispose?.()
 }
-export { sessionFrom, toolResult, meter, createUserMessage, Context, Tools }
+export { sessionFrom, toolResult, meter, createUserMessage, Context, Tools, load }
 if (import.meta.url===pathToFileURL(process.argv[1]).href) await check()

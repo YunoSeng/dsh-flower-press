@@ -1,0 +1,47 @@
+{
+  "model": "deepseek-v4.1-flash-1214",
+  "cap": 200000,
+  "rawTokens": 234516,
+  "peak": 83530,
+  "before": 52200,
+  "mark": 7,
+  "toolMessagesRemaining": 0,
+  "target": "html.elements.a.text_fragments",
+  "expected": [
+    80000,
+    131000,
+    16001
+  ],
+  "stats": [
+    {
+      "kind": "summary",
+      "measured": 52030,
+      "input": 51846,
+      "output": 335,
+      "ms": 20342
+    },
+    {
+      "kind": "agent-1",
+      "measured": 652,
+      "input": 847,
+      "output": 54,
+      "ms": 2826
+    },
+    {
+      "kind": "agent-2",
+      "measured": 3523,
+      "input": 3586,
+      "output": 10,
+      "ms": 2451
+    }
+  ],
+  "calls": [
+    {
+      "seq": 7,
+      "offset": 0,
+      "limit": 6000,
+      "found": true
+    }
+  ],
+  "correct": true
+}

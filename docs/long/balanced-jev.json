@@ -1,0 +1,472 @@
+{
+  "model": "deepseek-v4.1-flash-1214",
+  "mode": "balanced",
+  "dry": false,
+  "useJudge": true,
+  "cap": 200000,
+  "threshold": 160000,
+  "outputBudget": 2048,
+  "stats": [
+    {
+      "kind": "batch-1",
+      "measured": 25804,
+      "input": 25797,
+      "output": 92,
+      "ms": 6551
+    },
+    {
+      "kind": "batch-2",
+      "measured": 54765,
+      "input": 54721,
+      "output": 18,
+      "ms": 5182
+    },
+    {
+      "kind": "batch-3",
+      "measured": 82322,
+      "input": 82243,
+      "output": 13,
+      "ms": 5491
+    },
+    {
+      "kind": "batch-4",
+      "measured": 84127,
+      "input": 84006,
+      "output": 18,
+      "ms": 13691
+    },
+    {
+      "kind": "batch-5",
+      "measured": 83123,
+      "input": 82955,
+      "output": 91,
+      "ms": 13587
+    },
+    {
+      "kind": "batch-6",
+      "measured": 82349,
+      "input": 82137,
+      "output": 14,
+      "ms": 7858
+    },
+    {
+      "kind": "batch-7",
+      "measured": 82674,
+      "input": 82417,
+      "output": 16,
+      "ms": 7242
+    },
+    {
+      "kind": "batch-8",
+      "measured": 82815,
+      "input": 82518,
+      "output": 14,
+      "ms": 10607
+    },
+    {
+      "kind": "batch-9",
+      "measured": 80483,
+      "input": 80145,
+      "output": 94,
+      "ms": 13103
+    },
+    {
+      "kind": "lookup-1",
+      "measured": 55173,
+      "input": 54808,
+      "output": 19,
+      "ms": 5602
+    },
+    {
+      "kind": "lookup-2",
+      "measured": 55381,
+      "input": 54994,
+      "output": 19,
+      "ms": 6257
+    },
+    {
+      "kind": "lookup-3",
+      "measured": 55583,
+      "input": 55174,
+      "output": 18,
+      "ms": 5750
+    },
+    {
+      "kind": "summary",
+      "measured": 55736,
+      "input": 55310,
+      "output": 670,
+      "ms": 27267
+    },
+    {
+      "kind": "final",
+      "measured": 897,
+      "input": 864,
+      "output": 78,
+      "ms": 7184
+    }
+  ],
+  "steps": [
+    {
+      "turn": 1,
+      "phase": "tool",
+      "before": 25956,
+      "afterHost": 25956,
+      "after": 25956,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 2,
+      "phase": "tool",
+      "before": 54943,
+      "afterHost": 54943,
+      "after": 54943,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 3,
+      "phase": "tool",
+      "before": 82526,
+      "afterHost": 82526,
+      "after": 82526,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 4,
+      "phase": "question",
+      "before": 82558,
+      "afterHost": 82558,
+      "after": 57689,
+      "hostCuts": 0,
+      "flowerChanges": 1
+    },
+    {
+      "turn": 4,
+      "phase": "tool",
+      "before": 84357,
+      "afterHost": 84357,
+      "after": 84357,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 5,
+      "phase": "question",
+      "before": 84394,
+      "afterHost": 84394,
+      "after": 56859,
+      "hostCuts": 0,
+      "flowerChanges": 2
+    },
+    {
+      "turn": 5,
+      "phase": "tool",
+      "before": 83379,
+      "afterHost": 83379,
+      "after": 83379,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 6,
+      "phase": "question",
+      "before": 83491,
+      "afterHost": 83491,
+      "after": 56726,
+      "hostCuts": 0,
+      "flowerChanges": 1
+    },
+    {
+      "turn": 6,
+      "phase": "tool",
+      "before": 82631,
+      "afterHost": 82631,
+      "after": 82631,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 7,
+      "phase": "question",
+      "before": 82664,
+      "afterHost": 82664,
+      "after": 57022,
+      "hostCuts": 0,
+      "flowerChanges": 1
+    },
+    {
+      "turn": 7,
+      "phase": "tool",
+      "before": 82982,
+      "afterHost": 82982,
+      "after": 82982,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 8,
+      "phase": "question",
+      "before": 83017,
+      "afterHost": 83017,
+      "after": 57250,
+      "hostCuts": 0,
+      "flowerChanges": 1
+    },
+    {
+      "turn": 8,
+      "phase": "tool",
+      "before": 83149,
+      "afterHost": 83149,
+      "after": 83149,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 9,
+      "phase": "question",
+      "before": 83182,
+      "afterHost": 83182,
+      "after": 57848,
+      "hostCuts": 0,
+      "flowerChanges": 1
+    },
+    {
+      "turn": 9,
+      "phase": "tool",
+      "before": 80843,
+      "afterHost": 80843,
+      "after": 80843,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 10,
+      "phase": "question",
+      "before": 80958,
+      "afterHost": 80958,
+      "after": 55469,
+      "hostCuts": 0,
+      "flowerChanges": 2
+    },
+    {
+      "turn": 11,
+      "phase": "question",
+      "before": 55585,
+      "afterHost": 55585,
+      "after": 55686,
+      "hostCuts": 0,
+      "flowerChanges": 1
+    },
+    {
+      "turn": 12,
+      "phase": "question",
+      "before": 55807,
+      "afterHost": 55807,
+      "after": 55905,
+      "hostCuts": 0,
+      "flowerChanges": 1
+    }
+  ],
+  "sql": [
+    {
+      "stage": "batch-1",
+      "safari": 17002,
+      "query": "SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 17002 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features",
+      "errors": 0,
+      "examples": [],
+      "digest": "1c88b6ce4ed6cbf4cb4c7136ba3894e4fa724e574caf6992af065bcd3e58dcfb"
+    },
+    {
+      "stage": "batch-5",
+      "safari": 18000,
+      "query": "SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 18000 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features",
+      "errors": 0,
+      "examples": [],
+      "digest": "63df36fd688c12af0f11f62b7647c494b720b856051931c222065d9760e4969a"
+    },
+    {
+      "stage": "batch-9",
+      "safari": 18000,
+      "query": "SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 18000 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features",
+      "errors": 0,
+      "examples": [],
+      "digest": "63df36fd688c12af0f11f62b7647c494b720b856051931c222065d9760e4969a"
+    },
+    {
+      "stage": "final",
+      "safari": 18000,
+      "query": "SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 18000 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features",
+      "errors": 0,
+      "examples": [],
+      "digest": "63df36fd688c12af0f11f62b7647c494b720b856051931c222065d9760e4969a"
+    }
+  ],
+  "checks": [
+    {
+      "step": 1,
+      "feature": "html.elements.link.href",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 2,
+      "feature": "javascript.builtins.JSON.stringify.well_formed_stringify",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 3,
+      "feature": "javascript.statements.import.import_assertions.type_css",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 4,
+      "feature": "http.headers.WWW-Authenticate.Digest",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 5,
+      "feature": "css.properties.background-position-y.y-start",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 6,
+      "feature": "css.properties.corner-left.square",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 7,
+      "feature": "css.properties.list-style-type.tigrinya-er-abegede",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 8,
+      "feature": "css.properties.rule.inset",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 9,
+      "feature": "css.types.angle",
+      "versions": true,
+      "verdict": true
+    }
+  ],
+  "judgments": [
+    {
+      "turn": 4,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1300,
+      "output": 282,
+      "ms": 1106
+    },
+    {
+      "turn": 5,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1363,
+      "output": 282,
+      "ms": 1150
+    },
+    {
+      "turn": 6,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1358,
+      "output": 282,
+      "ms": 1038
+    },
+    {
+      "turn": 7,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1247,
+      "output": 282,
+      "ms": 1092
+    },
+    {
+      "turn": 8,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1333,
+      "output": 282,
+      "ms": 1066
+    },
+    {
+      "turn": 9,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1241,
+      "output": 282,
+      "ms": 1140
+    },
+    {
+      "turn": 10,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1468,
+      "output": 282,
+      "ms": 1047
+    },
+    {
+      "turn": 11,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1477,
+      "output": 282,
+      "ms": 1041
+    },
+    {
+      "turn": 12,
+      "status": 200,
+      "model": "typesafe/jev-1.16-20261216",
+      "input": 1475,
+      "output": 282,
+      "ms": 1062
+    }
+  ],
+  "rows": 7992,
+  "rawTokens": 234516,
+  "revisedRows": 25,
+  "reloaded": true,
+  "lookups": [
+    {
+      "id": "css.properties.contain.style",
+      "prior": false,
+      "visible": true,
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "id": "css.at-rules.page.size.jis-b4",
+      "prior": false,
+      "visible": true,
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "id": "javascript.builtins.Map.groupBy",
+      "prior": false,
+      "visible": true,
+      "versions": true,
+      "verdict": true
+    }
+  ],
+  "manual": {
+    "before": 56022,
+    "after": 1013
+  },
+  "summaryCount": 1,
+  "rawIntact": 9,
+  "pagedAfterSummary": 7,
+  "done": true
+}

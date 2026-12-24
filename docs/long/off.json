@@ -1,0 +1,318 @@
+{
+  "model": "deepseek-v4.1-flash-1214",
+  "mode": "off",
+  "dry": false,
+  "useJudge": false,
+  "cap": 200000,
+  "threshold": 160000,
+  "outputBudget": 2048,
+  "stats": [
+    {
+      "kind": "batch-1",
+      "measured": 25804,
+      "input": 25797,
+      "output": 92,
+      "ms": 5909
+    },
+    {
+      "kind": "batch-2",
+      "measured": 54765,
+      "input": 54721,
+      "output": 18,
+      "ms": 3806
+    },
+    {
+      "kind": "batch-3",
+      "measured": 82322,
+      "input": 82243,
+      "output": 13,
+      "ms": 6299
+    },
+    {
+      "kind": "batch-4",
+      "measured": 108996,
+      "input": 108882,
+      "output": 18,
+      "ms": 5814
+    },
+    {
+      "kind": "batch-5",
+      "measured": 135527,
+      "input": 135376,
+      "output": 91,
+      "ms": 15303
+    },
+    {
+      "kind": "batch-6",
+      "measured": 13870,
+      "input": 13663,
+      "output": 13,
+      "ms": 2272
+    },
+    {
+      "kind": "batch-7",
+      "measured": 39836,
+      "input": 39594,
+      "output": 16,
+      "ms": 9824
+    },
+    {
+      "kind": "batch-8",
+      "measured": 65744,
+      "input": 65467,
+      "output": 14,
+      "ms": 13491
+    },
+    {
+      "kind": "batch-9",
+      "measured": 88746,
+      "input": 88432,
+      "output": 94,
+      "ms": 10170
+    },
+    {
+      "kind": "lookup-1",
+      "measured": 88925,
+      "input": 88588,
+      "output": 11,
+      "ms": 7117
+    },
+    {
+      "kind": "lookup-2",
+      "measured": 89022,
+      "input": 88666,
+      "output": 11,
+      "ms": 9311
+    },
+    {
+      "kind": "lookup-3",
+      "measured": 89116,
+      "input": 88741,
+      "output": 11,
+      "ms": 14052
+    },
+    {
+      "kind": "summary",
+      "measured": 89269,
+      "input": 88877,
+      "output": 771,
+      "ms": 34076
+    },
+    {
+      "kind": "final",
+      "measured": 994,
+      "input": 937,
+      "output": 77,
+      "ms": 3268
+    }
+  ],
+  "steps": [
+    {
+      "turn": 1,
+      "phase": "tool",
+      "before": 25956,
+      "afterHost": 25956,
+      "after": 25956,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 2,
+      "phase": "tool",
+      "before": 54943,
+      "afterHost": 54943,
+      "after": 54943,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 3,
+      "phase": "tool",
+      "before": 82526,
+      "afterHost": 82526,
+      "after": 82526,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 4,
+      "phase": "tool",
+      "before": 109226,
+      "afterHost": 109226,
+      "after": 109226,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 5,
+      "phase": "tool",
+      "before": 135783,
+      "afterHost": 135783,
+      "after": 135783,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 6,
+      "phase": "tool",
+      "before": 161800,
+      "afterHost": 14152,
+      "after": 14152,
+      "hostCuts": 6,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 7,
+      "phase": "tool",
+      "before": 40144,
+      "afterHost": 40144,
+      "after": 40144,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 8,
+      "phase": "tool",
+      "before": 66078,
+      "afterHost": 66078,
+      "after": 66078,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    },
+    {
+      "turn": 9,
+      "phase": "tool",
+      "before": 89106,
+      "afterHost": 89106,
+      "after": 89106,
+      "hostCuts": 0,
+      "flowerChanges": 0
+    }
+  ],
+  "sql": [
+    {
+      "stage": "batch-1",
+      "safari": 17002,
+      "query": "SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 17002 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features",
+      "errors": 0,
+      "examples": [],
+      "digest": "1c88b6ce4ed6cbf4cb4c7136ba3894e4fa724e574caf6992af065bcd3e58dcfb"
+    },
+    {
+      "stage": "batch-5",
+      "safari": 18000,
+      "query": "SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 18000 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features",
+      "errors": 0,
+      "examples": [],
+      "digest": "63df36fd688c12af0f11f62b7647c494b720b856051931c222065d9760e4969a"
+    },
+    {
+      "stage": "batch-9",
+      "safari": 18000,
+      "query": "SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 18000 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features",
+      "errors": 0,
+      "examples": [],
+      "digest": "63df36fd688c12af0f11f62b7647c494b720b856051931c222065d9760e4969a"
+    },
+    {
+      "stage": "final",
+      "safari": 18000,
+      "query": "SELECT feature, CASE WHEN deprecated = 1 OR standard = 0 THEN 'omit' WHEN experimental = 1 OR chrome IS NULL OR firefox IS NULL OR safari IS NULL THEN 'review' WHEN chrome > 120000 OR firefox > 121000 OR safari > 18000 THEN 'upgrade' ELSE 'ship' END AS verdict FROM features",
+      "errors": 0,
+      "examples": [],
+      "digest": "63df36fd688c12af0f11f62b7647c494b720b856051931c222065d9760e4969a"
+    }
+  ],
+  "checks": [
+    {
+      "step": 1,
+      "feature": "html.elements.link.href",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 2,
+      "feature": "javascript.builtins.JSON.stringify.well_formed_stringify",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 3,
+      "feature": "javascript.statements.import.import_assertions.type_css",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 4,
+      "feature": "http.headers.WWW-Authenticate.Digest",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 5,
+      "feature": "css.properties.background-position-y.y-start",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 6,
+      "feature": "css.properties.corner-left.square",
+      "versions": false,
+      "verdict": true
+    },
+    {
+      "step": 7,
+      "feature": "css.properties.list-style-type.tigrinya-er-abegede",
+      "versions": true,
+      "verdict": false
+    },
+    {
+      "step": 8,
+      "feature": "css.properties.rule.inset",
+      "versions": true,
+      "verdict": true
+    },
+    {
+      "step": 9,
+      "feature": "css.types.angle",
+      "versions": true,
+      "verdict": true
+    }
+  ],
+  "judgments": [],
+  "rows": 7992,
+  "rawTokens": 234516,
+  "revisedRows": 25,
+  "reloaded": true,
+  "lookups": [
+    {
+      "id": "css.properties.contain.style",
+      "prior": false,
+      "visible": false,
+      "versions": false,
+      "verdict": false
+    },
+    {
+      "id": "css.at-rules.page.size.jis-b4",
+      "prior": false,
+      "visible": false,
+      "versions": false,
+      "verdict": false
+    },
+    {
+      "id": "javascript.builtins.Map.groupBy",
+      "prior": false,
+      "visible": false,
+      "versions": false,
+      "verdict": false
+    }
+  ],
+  "manual": {
+    "before": 89546,
+    "after": 1110
+  },
+  "summaryCount": 1,
+  "rawIntact": 9,
+  "pagedAfterSummary": 0,
+  "done": true
+}
