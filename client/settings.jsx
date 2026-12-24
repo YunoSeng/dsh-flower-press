@@ -1,4 +1,8 @@
 import * as React from 'react'
+import {
+  Button, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, Input,
+  Menu, SegmentedControl, Switch
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { endpointParts, limits, modes } from '../src/preferences.js'
 import { addressOf, changes } from './form.js'
 import style from './settings.css'
@@ -6,11 +10,17 @@ import style from './settings.css'
 export const inject = ['slots', 'configForms', 'remote', 'remote.credentials']
 const id = 'flower-press'
 const choices = {
-  local: ['保守', '折叠重复进度，适合构建日志。'],
-  balanced: ['平衡', '收起长表中间的行，追问可回读。'],
-  shadow: ['预演', '只记录估算结果，不改上下文。'],
+  local: ['保守', '只收起重复进度，适合查看构建日志。'],
+  balanced: ['平衡', '也收起长表中间的行，追问时可回读。'],
+  shadow: ['预演', '只记录估算结果，不折叠或回读原文。'],
   off: ['暂停', '停止整理和回读，保留原有折叠。']
 }
+const modeOptions = modes.map(value => ({ value, label:choices[value][0], title:choices[value][1] }))
+const services = [
+  {id:'off', label:'关闭，仅本地'},
+  {id:'dsh', label:'独立 Jev API'},
+  {id:'env', label:'沿用启动环境'}
+]
 
 function Flower({size = 24}) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 32 32" fill="none">
@@ -20,13 +30,53 @@ function Flower({size = 24}) {
   </svg>
 }
 
-function NumberRow({field, label, hint, values, edit}) {
+function Group({title, children}) {
+  const heading = React.useId()
+  return <section aria-labelledby={heading}>
+    <h3 id={heading}>{title}</h3>
+    <div className="fp-card">{children}</div>
+  </section>
+}
+
+function Row({label, hint, children, className=''}) {
+  return <div className={'fp-row '+className}>
+    <div className="fp-text">{label}<div className="fp-hint">{hint}</div></div>
+    {children}
+  </div>
+}
+
+// Use the same anchored, portaled menu as the DSH language setting. The
+// host owns selection marks, positioning, dismissal and focus restoration.
+function ServiceMenu({value, disabled, onChange}) {
+  const [open, setOpen] = React.useState(false)
+  const close = React.useCallback(() => setOpen(false),[])
+  const selected = services.find(item=>item.id === value)
+  return <Menu open={open && !disabled} portal align="end" items={services} selectedId={value}
+    onClose={close} onSelect={id => { close(); if (id !== value) onChange(id) }}
+    anchor={<button type="button" className="fp-selector" aria-haspopup="menu" disabled={disabled}
+      aria-expanded={open && !disabled} aria-label={'判断服务，'+selected.label} onClick={() => setOpen(v=>!v)}>
+      {selected.label}<IconChevronDownOutlineRegular />
+    </button>} />
+}
+
+function NumberRow({field, label, hint, values, edit, locked}) {
   const [min,max] = limits[field]
-  return <label className="fp-row">
-    <span>{label}<small>{hint} 范围 {min}–{max}。</small></span>
-    <input type="number" min={min} max={max} step="1" required aria-label={label}
-      value={values[field]} onChange={e => edit(field, e.target.value)} />
-  </label>
+  const value = values[field]
+  const change = delta => edit(field,Math.min(max,Math.max(min,Math.trunc(Number(value)) + delta)))
+  return <Row label={label} hint={hint+' 范围 '+min+'–'+max+'。'}>
+    <div className="fp-stepper">
+      <input type="number" min={min} max={max} step="1" required disabled={locked} aria-label={label}
+        value={value} onChange={e => edit(field, e.target.value)} />
+      <span className="fp-arrows">
+        <button type="button" aria-label={'增加'+label} disabled={locked || value >= max} onClick={()=>change(1)}>
+          <IconChevronUpOutlineRegular size={9}/>
+        </button>
+        <button type="button" aria-label={'减少'+label} disabled={locked || value <= min} onClick={()=>change(-1)}>
+          <IconChevronDownOutlineRegular size={9}/>
+        </button>
+      </span>
+    </div>
+  </Row>
 }
 
 // The credential service performs its own writes, separately from the draft.
@@ -85,14 +135,14 @@ function Credential({api, address, onStatus, locked}) {
     Jev API 密钥
     <small role="status">{busy ? '正在更新密钥…' : !info ? error ? '' : '正在检查密钥…' : info.saved ? '此地址已保存密钥' : '此地址尚未保存密钥'}</small>
     <div className="fp-controls">
-      <input ref={password} type="password" aria-label="Jev API 密钥" autoComplete="new-password"
+      <Input className="fp-password" ref={password} type="password" aria-label="Jev API 密钥" autoComplete="new-password"
         disabled={locked || busy || !info?.writable} placeholder={info?.saved ? '输入新密钥可替换' : '输入 Jev 服务商提供的 API Key'} />
-      <button type="button" disabled={locked || busy || !info?.writable} onClick={() => write(false)}>保存密钥</button>
-      {info?.saved && <button type="button" disabled={locked || busy || !info.writable} onClick={() => write(true)}>
-        {confirm ? '确认移除' : '移除密钥'}</button>}
+      <Button variant="outline" disabled={locked || busy || !info?.writable} onClick={() => write(false)}>保存密钥</Button>
+      {info?.saved && <Button disabled={locked || busy || !info.writable} onClick={() => write(true)}>
+        {confirm ? '确认移除' : '移除密钥'}</Button>}
     </div>
-    <small>密钥单独保存在运行 DSH 的电脑上。保存或移除立即生效，放弃草稿和恢复默认不会撤销这项操作。</small>
-    {error && <div role="alert">{error} <button type="button" onClick={() => {setError(''); setReload(n=>n+1)}}>重新检查</button></div>}
+    <small>密钥由 DSH 单独保存。保存或移除立即生效，恢复默认不会撤销。</small>
+    {error && <div role="alert">{error} <Button size="sm" onClick={() => {setError(''); setReload(n=>n+1)}}>重新检查</Button></div>}
   </div>
 }
 
@@ -102,7 +152,7 @@ function Settings({store, api}) {
   const [saving, setSaving] = React.useState(false)
   const [message, setMessage] = React.useState('')
   const [readyRef, setReadyRef] = React.useState(null)
-  const radio = React.useId()
+  const tabs = React.useId()
   if (state.status !== 'ready' || !state.value) return <p role="status">{state.status === 'loading'
     ? '正在读取勿忘我设置…' : '设置暂不可用，请检查插件是否已启用。'}</p>
   const values = draft?.values ?? state.value
@@ -145,81 +195,75 @@ function Settings({store, api}) {
       setMessage('未确认保存，草稿已保留。请检查连接或重新读取设置。')
     } finally { setSaving(false) }
   }
-  const number = (field,label,hint) => <NumberRow {...{field,label,hint,values,edit}} />
+  const number = (field,label,hint) => <NumberRow {...{field,label,hint,values,edit,locked}} />
+  const serviceHint = inactive ? '预演和暂停期间不会发出请求。'
+    : jev === 'off' ? '选择「独立 Jev API」可设置专用地址和密钥。'
+    : '会发送问题末尾和候选行，可能含私有内容并产生费用。'
   return <div className="flower-press">
     <style>{style}</style>
     <div className="fp-heading">
-      <Flower /><h2>勿忘我 <small>Flower Press</small></h2>
-      <span>当前 · {choices[state.value.mode][0]}</span>
+      <h2>勿忘我 · Flower Press</h2>
+      <small>当前 · {choices[state.value.mode][0]}</small>
     </div>
-    <p>只整理当前会话里的旧工具输出。已折叠的内容不会因切换模式自动展开。</p>
-    <fieldset disabled={locked}>
-      <legend>整理方式</legend>
-      <div className="fp-modes">
-        {modes.map(key => <label key={key}>
-          <input type="radio" name={radio} checked={mode === key} onChange={() => edit('mode',key)} />
-          <span>{choices[key][0]}<small>{choices[key][1]}</small></span>
-        </label>)}
-      </div>
-      <div className="fp-box">{number('recent','保留最近几条工具结果','勿忘我会跳过这些结果。')}</div>
-      <details className="fp-box">
-        <summary>整理频率与日志</summary>
-        {number('minChars','最短输出长度（字符）','只折叠达到此长度的新候选。')}
-        {number('interval','每积累几条结果检查一次','助手连续工作时使用。发新消息时也会检查。')}
-        <label className="fp-row"><span>记录整理统计<small>只写入数量与估算值。预演模式始终记录。</small></span>
-          <input type="checkbox" checked={values.stats} onChange={e => edit('stats',e.target.checked)} /></label>
-      </details>
-      <details className="fp-box">
-        <summary>Jev 辅助判断 <small>{inactive ? '当前模式不发送' : jev === 'off' ? '关闭' : remote ? '独立 Jev API' : '启动环境'}</small></summary>
-        <p>Jev 单独连接，不读取或更改主模型的地址和密钥。启用后会发送问题末尾和部分候选行，可能含私有内容并产生费用。</p>
-        <label className="fp-row">判断服务
-          <select value={jev} onChange={e => edit('jev',e.target.value)}>
-            <option value="off">关闭，仅本地</option><option value="dsh">独立 Jev API</option>
-            <option value="env">沿用启动环境</option>
-          </select>
-        </label>
-        {jev !== 'env' && <>
-          {!remote && <p>要接入外部服务，请先在上方选择「独立 Jev API」。</p>}
-          <div className="fp-endpoint">
-            <label className="fp-field">Jev API 地址
-              <input type="url" disabled={!remote} autoComplete="off" spellCheck="false" value={values.jevUrl}
-                placeholder="https://api.example.com/v1" onChange={e => edit('jevUrl',e.target.value)} />
-            </label>
-            <label className="fp-field">端口（选填）
-              <input type="text" inputMode="numeric" aria-label="Jev 端口" disabled={!remote || !parts}
-                placeholder={/^http:\/\//i.test(values.jevUrl) ? '80' : '443'} value={parts?.port ?? ''}
-                onChange={e => {
-                  const value = e.target.value
-                  if (/^\d*$/.test(value)) edit('jevUrl',parts.withPort(value))
-                }}/>
-            </label>
-          </div>
-          {remote && <small className="fp-route">{address
-            ? <>请求将发往 <code>{address.base}/systemone</code></>
-            : '粘贴服务商提供的地址，保留版本路径。地址中已有的端口会自动填入。'}</small>}
-          {remote && address
-            ? <Credential key={address.ref} api={api} address={address} onStatus={setReadyRef} locked={locked}/>
-            : <label className="fp-field">Jev API 密钥
-                <input type="password" disabled autoComplete="new-password" placeholder="请先填写有效的 Jev API 地址" />
-              </label>}
-        </>}
-        {remote &&
-          <label className="fp-field">模型名称
-            <input type="text" spellCheck="false" value={values.jevModel} onChange={e => edit('jevModel',e.target.value)} />
+    <Group title="上下文整理">
+      <Row className="fp-mode" label="整理方式" hint={modes.map(key =>
+        <div key={key} role="tabpanel" hidden={mode !== key}
+          id={tabs+'-'+key+'-panel'} aria-labelledby={tabs+'-'+key}>{choices[key][1]}</div>)}>
+        <SegmentedControl id={tabs} label="整理方式" value={mode} options={modeOptions} disabled={locked}
+          onChange={key=>edit('mode',key)} />
+      </Row>
+      {number('recent','保留最近几条工具结果','勿忘我会跳过这些结果。')}
+    </Group>
+    <Group title="Jev 辅助判断">
+      <Row label="判断服务" hint={serviceHint} className="fp-service">
+        <ServiceMenu value={jev} disabled={locked} onChange={id=>edit('jev',id)} />
+      </Row>
+      {remote && <div className="fp-connection">
+        <div className="fp-endpoint">
+          <label className="fp-field">Jev API 地址
+            <Input type="url" disabled={locked} autoComplete="off" spellCheck="false" value={values.jevUrl}
+              placeholder="https://api.example.com/v1" onChange={e => edit('jevUrl',e.target.value)} />
           </label>
-        }
-        {jev === 'env' && <p>启动时设置 FP_ENABLE_JEV=1、FP_JEV_URL 和 FP_JEV_KEY。地址中可以带端口。没有配置时只用本地匹配。</p>}
-        {jev !== 'off' && number('jevTimeout','请求超时（毫秒）','超过时限改用本地匹配。')}
-      </details>
-    </fieldset>
+          <label className="fp-field">端口（选填）
+            <Input type="text" inputMode="numeric" aria-label="Jev 端口" disabled={locked || !parts}
+              placeholder={/^http:\/\//i.test(values.jevUrl) ? '80' : '443'} value={parts?.port ?? ''}
+              onChange={e => {
+                const value = e.target.value
+                if (/^\d*$/.test(value)) edit('jevUrl',parts.withPort(value))
+              }}/>
+          </label>
+        </div>
+        <small className="fp-route">{address
+          ? <>请求将发往 <code>{address.base}/systemone</code></>
+          : '填写 Jev 专用地址，保留版本路径。地址中已有的端口会自动填入。'}</small>
+        {address
+          ? <Credential key={address.ref} api={api} address={address} onStatus={setReadyRef} locked={locked}/>
+          : <label className="fp-field">Jev API 密钥
+              <Input type="password" disabled autoComplete="new-password" placeholder="请先填写有效的 Jev API 地址" />
+            </label>}
+        <label className="fp-field">模型名称
+          <Input type="text" disabled={locked} spellCheck="false" value={values.jevModel}
+            onChange={e => edit('jevModel',e.target.value)} />
+        </label>
+      </div>}
+      {jev === 'env' && <div className="fp-env">启动时设置 FP_ENABLE_JEV=1、FP_JEV_URL 和 FP_JEV_KEY。地址中可以带端口。没有配置时只用本地匹配。</div>}
+      {jev !== 'off' && number('jevTimeout','请求超时（毫秒）','超过时限改用本地匹配。')}
+    </Group>
+    <Group title="整理频率与日志">
+      {number('minChars','最短输出长度（字符）','只折叠达到此长度的新结果。')}
+      {number('interval','每积累几条结果检查一次','收到新消息时也会检查。')}
+      <Row label="记录整理统计" hint="只记录数量与估算值。预演时始终记录。">
+        <Switch label="记录整理统计" disabled={locked || mode === 'shadow'} checked={mode === 'shadow' || values.stats}
+          onChange={next=>edit('stats',next)} />
+      </Row>
+    </Group>
     <div className="fp-footer">
-      <div role="status">{status()}</div>
       <div className="fp-controls">
-        <button type="button" disabled={locked || (!draft && !Object.keys(state.user ?? {}).length)} onClick={reset}>恢复默认</button>
-        <span style={{flex:1}} />
-        {draft && <button type="button" disabled={saving} onClick={discard}>放弃修改</button>}
-        <button type="button" className="fp-save" disabled={locked || !ops.length || !!error || needsKey} onClick={save}>
-          {saving ? '保存中…' : '保存设置'}</button>
+        <Button variant="outline" disabled={locked || (!draft && !Object.keys(state.user ?? {}).length)} onClick={reset}>恢复默认</Button>
+        <div role="status" className={error ? 'fp-warning' : undefined}>{status()}</div>
+        {draft && <Button disabled={saving} onClick={discard}>放弃修改</Button>}
+        <Button variant="primary" className="fp-save" disabled={locked || !ops.length || !!error || needsKey} onClick={save}>
+          {saving ? '保存中…' : '保存设置'}</Button>
       </div>
     </div>
   </div>

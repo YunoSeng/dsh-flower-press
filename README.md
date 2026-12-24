@@ -4,7 +4,7 @@
 
 比如，你让助手查一份构建日志。几百行进度提示里夹着一个版本号。过了十几轮，你想知道“当时用的到底是哪一版？”有了勿忘我，助手可以翻回当时的记录，即使现在的文件已经改过了。
 
-[下载试用版 0.1.1](https://github.com/YunoSeng/dsh-flower-press/releases/tag/v0.1.1) · [在 DSH 里设置](docs/settings.md) · [跟着示例试一次](docs/guide.md) · [看长任务实测](docs/long-task.md) · [详细文档索引](#详细文档索引)
+[下载试用版 0.1.2](https://github.com/YunoSeng/dsh-flower-press/releases/tag/v0.1.2) · [在 DSH 里设置](docs/settings.md) · [跟着示例试一次](docs/guide.md) · [看长任务实测](docs/long-task.md) · [详细文档索引](#详细文档索引)
 
 ## 适合我吗？
 
@@ -22,7 +22,7 @@
 2. 把下面这一行粘贴到 **包名或地址**，点击 **安装**。
 
    ```text
-   https://github.com/YunoSeng/dsh-flower-press/releases/download/v0.1.1/dsh-flower-press-0.1.1.tgz
+   https://github.com/YunoSeng/dsh-flower-press/releases/download/v0.1.2/dsh-flower-press-0.1.2.tgz
    ```
 
 3. 点击 **立即启用**。如有提示，重启 DSH，再开一个新会话试用。
@@ -36,7 +36,7 @@
 - **刚装好**，用默认的「保守」即可。Jev 默认关闭。
 - **助手刚看过的内容很快就被折叠**，把「保留最近几条工具结果」从 2 调到 4。这样 FP 会多留两条完整结果，也会多占一些上下文。
 - **一次要读很多张表**，选「平衡」。想先看看会整理多少，可以选「预演」，在 DSH 日志里查看估算结果。
-- **已有单独的 Jev 服务**，展开「Jev 辅助判断」，选择「独立 Jev API」。填写 Jev 自己的地址和密钥。服务商没有指定端口就留空，主模型设置不用改。[查看填写示例](docs/settings.md#可选的-jev-辅助判断)
+- **已有单独的 Jev 服务**，在「Jev 辅助判断」里点开右侧菜单，选择「独立 Jev API」。填写 Jev 自己的地址和密钥。服务商没有指定端口就留空，主模型设置不用改。[查看填写示例](docs/settings.md#可选的-jev-辅助判断)
 
 [查看设置页截图、每个选项的作用和恢复方法](docs/settings.md)
 

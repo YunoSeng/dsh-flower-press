@@ -1,6 +1,6 @@
 {
   "name": "dsh-flower-press",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Flower Press · 勿忘我 | Reversible tool output compaction and recall for DeepSeek Harness",
   "type": "module",
   "author": "YunoSeng",

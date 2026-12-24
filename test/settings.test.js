@@ -154,7 +154,9 @@ test('the distributed DSH client loads shared React and registers the settings s
   const js=readFileSync(new URL('../'+pkg.exports['./client'],import.meta.url),'utf8')
   vm.runInNewContext(js,{window:{__ModuleLoader__:{load:record=>{module=record}}}})
   assert.equal(module.id,pkg.name)
-  const client=module.factory(spec=>{assert.equal(spec,'react');return {}})
+  const imports=[]
+  const client=module.factory(spec=>{imports.push(spec);return {}})
+  assert.deepEqual(imports,['react','@deepseek-ai/dsh-client-ui-primitives/client'])
   const pages=[]
   client.apply({configForms:{get:id=>{assert.equal(id,'flower-press');return {}}}, remote:{credentials:{}},
     slots:{inject:(_,register)=>register(),register:({name,id},component)=>pages.push([name,id,typeof component])}})
